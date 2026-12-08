@@ -6,6 +6,7 @@ import com.example.student.model.Role;
 import com.example.student.security.JwtService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -22,11 +23,13 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/api/v1/auth")
 @RequiredArgsConstructor
+@Slf4j
 public class AuthController {
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
     @PostMapping("/login")
     public AuthResponse login(@RequestBody @Valid LoginRequest request) {
+        log.info("Попытка входа");
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword()));
 
@@ -39,6 +42,7 @@ public class AuthController {
                 userDetails.getAuthorities().stream()
                         .map(a -> Role.valueOf(a.getAuthority().replace("ROLE_", "")))
                         .collect(Collectors.toSet()));
+        log.info("Вход выполнен. Роли: {}", roles);
         return new AuthResponse(token, "Bearer", 3600, roles);
     }
 }

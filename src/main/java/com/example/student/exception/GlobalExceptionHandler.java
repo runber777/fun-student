@@ -37,31 +37,37 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler({ConstraintViolationException.class, MethodArgumentTypeMismatchException.class})
     public ResponseEntity<AppError> invalidParameter() {
+        log.debug("Запрос отклонён: неверные параметры");
         return error(HttpStatus.BAD_REQUEST, "VALIDATION", "INVALID_PARAMETER", "Проверьте параметры запроса.");
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<AppError> invalidJson() {
+        log.debug("Запрос отклонён: некорректное тело запроса");
         return error(HttpStatus.BAD_REQUEST, "VALIDATION", "INVALID_JSON", "Некорректное тело запроса.");
     }
 
     @ExceptionHandler(EntityNotFoundException.class)
     public ResponseEntity<AppError> notFound(EntityNotFoundException exception) {
+        log.debug("Запрошенная запись не найдена");
         return error(HttpStatus.NOT_FOUND, "BUSINESS", "NOT_FOUND", exception.getMessage());
     }
 
     @ExceptionHandler(EmailAlreadyExistsException.class)
     public ResponseEntity<AppError> duplicateEmail(EmailAlreadyExistsException exception) {
+        log.warn("Создание пользователя отклонено: почта уже занята");
         return error(HttpStatus.CONFLICT, "BUSINESS", "EMAIL_ALREADY_EXISTS", exception.getMessage());
     }
 
     @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<AppError> unauthorized() {
+        log.warn("Вход отклонён: неверные учётные данные");
         return error(HttpStatus.UNAUTHORIZED, "AUTH", "UNAUTHORIZED", "Не удалось выполнить вход. Проверьте почту и пароль.");
     }
 
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<AppError> forbidden() {
+        log.warn("Доступ запрещён: недостаточно прав");
         return error(HttpStatus.FORBIDDEN, "AUTH", "FORBIDDEN", "Недостаточно прав для этого действия.");
     }
 
@@ -78,6 +84,7 @@ public class GlobalExceptionHandler {
     }
 
     private ResponseEntity<AppError> invalidInput(FieldError fieldError) {
+        log.debug("Запрос отклонён: данные не прошли валидацию");
         String message = fieldError == null ? "Проверьте поля запроса."
                 : fieldError.getField() + ": " + fieldError.getDefaultMessage();
         return error(HttpStatus.BAD_REQUEST, "VALIDATION", "INVALID_INPUT", message);

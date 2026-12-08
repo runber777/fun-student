@@ -41,6 +41,7 @@ public class JwtFilter extends OncePerRequestFilter {
                     SecurityContextHolder.getContext().setAuthentication(authentication);
                 }
             } catch (JwtException | IllegalArgumentException | UsernameNotFoundException exception) {
+                log.debug("Доступ отклонён: недействительный JWT");
                 errors.write(response, new AppError("AUTH", "INVALID_TOKEN", 401, "Войдите заново."));
                 return;
             } catch (DataAccessException exception) {

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="insert-user" author="alexey">
+        <preConditions onFail="MARK_RAN">
+            <sqlCheck expectedResult="0">SELECT COUNT(*) FROM students_schema.users WHERE email = 'admin@example.com'</sqlCheck>
+        </preConditions>
+        <insert schemaName="students_schema" tableName="users">
+            <column name="email" value="admin@example.com"/>
+            <column name="password" value="$2a$10$VKxloXGuxNf/mxqydKC0sOuDDGa57bjbiIcA4HIPdobQVsTczyP/S"/>
+        </insert>
+
+        <insert schemaName="students_schema" tableName="user_roles">
+            <column name="user_id" valueComputed="(SELECT id FROM students_schema.users WHERE email = 'admin@example.com')"/>
+            <column name="role" value="ADMIN"/>
+        </insert>
+    </changeSet>
+
+</databaseChangeLog>
