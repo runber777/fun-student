@@ -1,0 +1,20 @@
+server:
+  port: 8080
+
+spring:
+  main:
+    allow-circular-references: true
+  application:
+    name: student
+  jpa:
+    hibernate.ddl-auto: validate
+    properties:
+      hibernate.default_schema: students_schema
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.xml
+  datasource:
+    url: jdbc:postgresql://localhost:5432/students_db
+    username: postgres
+    password: postgres
+    hikari:
+      connection-timeout: 10000
